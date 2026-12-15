@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BACKUS CONECTA | Pedidos inteligentes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+
+<div class="topline">PLATAFORMA DEMOSTRATIVA · PROYECTO ACADÉMICO DE MEJORA DE DISTRIBUCIÓN</div>
+
+<header class="header">
+  <a class="brand" href="#" onclick="mostrarVista('inicio');return false">
+    <b>BC</b><span>BACKUS<br><small>CONECTA</small></span>
+  </a>
+  <nav>
+    <button data-view="inicio">Inicio</button>
+    <button data-view="catalogo">Catálogo</button>
+    <button data-view="seguimiento">Seguimiento</button>
+    <button data-view="reclamos">Reclamos</button>
+  </nav>
+  <div>
+    <button id="cartOpen" class="light" type="button">🛒 <span id="cartCount">0</span></button>
+    <button data-view="personal" type="button">Área de personal</button>
+  </div>
+</header>
+
+<main>
+  <!-- VISTA INICIO -->
+  <section id="view-inicio" class="view">
+    <div class="hero">
+      <div>
+        <small class="eyebrow">DISTRIBUCIÓN MÁS CLARA · PEDIDOS MÁS PRECISOS</small>
+        <h1>Tu pedido.<br><em>En cada paso,</em><br>bajo control.</h1>
+        <p>Compra, verifica y monitorea tu pedido desde una sola plataforma.</p>
+        <button class="yellow" data-view="catalogo">Explorar catálogo ↗</button>
+        <button class="glass" data-view="seguimiento">Rastrear pedido</button>
+      </div>
+      <div class="hero-visual">
+        <div class="orbit"></div>
+        <div class="float-card">
+          <small>ESTADO DEL PEDIDO</small>
+          <h2>● EN RUTA</h2>
+          <div class="route">⌂ ━━━━━ 🚚 ━━━━━ ▣</div>
+          <b>BC-204815</b>
+          <p>Seguimiento de entrega</p>
+        </div>
+        <span class="chip chip1">✓ Pedido verificado</span>
+        <span class="chip chip2">⌖ Ubicación GPS</span>
+      </div>
+    </div>
+    <div class="features">
+      <div><b>01 · Compra organizada</b><small>Productos y cantidades claras</small></div>
+      <div><b>02 · Verificación</b><small>Control antes del despacho</small></div>
+      <div><b>03 · GPS de reparto</b><small>Mapa con ubicación compartida</small></div>
+      <div><b>04 · Atención</b><small>Reclamos con evidencia</small></div>
+    </div>
+    <div class="wrap">
+      <div class="heading">
+        <small class="eyebrow dark">PORTAFOLIO DE BEBIDAS</small>
+        <h2>Marcas para tu negocio</h2>
+        <p>Productos de referencia del portafolio de Backus.</p>
+      </div>
+      <div id="homeProducts" class="products"></div>
+    </div>
+  </section>
+
+  <!-- VISTA CATÁLOGO -->
+  <section id="view-catalogo" class="view hidden wrap">
+    <div class="heading">
+      <small class="eyebrow dark">TIENDA DIGITAL</small>
+      <h1>Catálogo de productos</h1>
+      <p>Selecciona presentaciones y cantidades.</p>
+    </div>
+    <div class="searchbox">
+      <input id="productSearch" placeholder="Buscar producto…">
+      <select id="categoryFilter">
+        <option>Todos</option>
+        <option>Cervezas</option>
+        <option>Bebidas sin alcohol</option>
+      </select>
+    </div>
+    <div id="catalogProducts" class="products"></div>
+    <p class="notice">Precios referenciales para demostración; deben validarse. Venta de bebidas alcohólicas solo a mayores de 18 años.</p>
+  </section>
+
+  <!-- VISTA SEGUIMIENTO -->
+  <section id="view-seguimiento" class="view hidden wrap">
+    <div class="heading">
+      <small class="eyebrow dark">TRAZABILIDAD</small>
+      <h1>Sigue tu pedido</h1>
+      <p>Consulta el estado y la última ubicación GPS compartida.</p>
+    </div>
+    <div class="searchbox">
+      <input id="trackCode" placeholder="Código de pedido, ej. BC-123456">
+      <button id="trackBtn">Consultar pedido</button>
+    </div>
+    <div class="tracking">
+      <div class="panel">
+        <div class="panel-head">
+          <h3>Ubicación del vehículo</h3>
+          <span id="gpsStatus">Sin consulta</span>
+        </div>
+        <div id="customerMap" class="map"></div>
+        <p id="gpsUpdated" class="muted">El repartidor aún no comparte su ubicación.</p>
+      </div>
+      <div class="panel">
+        <h3>Detalle del pedido</h3>
+        <div id="orderDetails" class="muted" aria-live="polite">Ingresa tu código para consultar.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- VISTA RECLAMOS -->
+  <section id="view-reclamos" class="view hidden wrap narrow">
+    <div class="heading">
+      <small class="eyebrow dark">CENTRO DE ATENCIÓN</small>
+      <h1>Devoluciones y reclamos</h1>
+      <p>Registra una incidencia y adjunta evidencia fotográfica.</p>
+    </div>
+    <form id="claimForm" class="panel form">
+      <label>Código del pedido<input name="order_code" required placeholder="BC-123456"></label>
+      <label>Tipo de problema
+        <select name="claim_type">
+          <option>Pedido incompleto</option>
+          <option>Producto incorrecto</option>
+          <option>Envase o embalaje dañado</option>
+          <option>Retraso en la entrega</option>
+          <option>Diferencia de cantidad</option>
+          <option>Otro</option>
+        </select>
+      </label>
+      <label class="wide">Descripción<textarea name="description" required rows="4"></textarea></label>
+      <label class="wide">Fotografía<input name="evidence" type="file" accept="image/*"><small>Para nube, se debe configurar Supabase Storage.</small></label>
+      <button class="wide" type="submit">Enviar reclamo</button>
+      <p id="claimMessage" class="wide" aria-live="polite"></p>
+    </form>
+  </section>
+
+  <!-- VISTA PERSONAL -->
+  <section id="view-personal" class="view hidden wrap">
+    <div class="heading">
+      <small class="eyebrow dark">OPERACIONES INTERNAS</small>
+      <h1>Panel de distribución</h1>
+      <p>Actualiza pedidos, comparte GPS y consulta capacitación.</p>
+    </div>
+
+    <!-- Login trabajadores -->
+    <div id="staffLogin" class="panel login">
+      <h3>Acceso de trabajadores</h3>
+      <input id="staffEmail" type="email" placeholder="Correo (ej. ronalbarra49@gmail.com)">
+      <input id="staffPassword" type="password" placeholder="Contraseña">
+      <button id="staffLoginBtn" type="button">Iniciar sesión Supabase</button>
+      <button id="demoStaffBtn" class="light" type="button">Entrar en modo demostración</button>
+      <p id="staffMessage" aria-live="polite"></p>
+    </div>
+
+    <!-- Panel Principal -->
+    <div id="staffPanel" class="hidden">
+      
+      <!-- Lista de Pedidos -->
+      <div class="panel" style="margin-bottom:18px">
+        <div class="panel-head">
+          <h3>📦 Pedidos recibidos</h3>
+          <button id="refreshOrdersBtn" class="light" type="button">🔄 Actualizar</button>
+        </div>
+        <div id="ordersList" class="orders-list">Cargando…</div>
+      </div>
+
+      <!-- Lista de Reclamos -->
+      <div class="panel" style="margin-bottom:18px">
+        <div class="panel-head">
+          <h3>⚠️ Reclamos pendientes</h3>
+          <button id="refreshClaimsBtn" class="light" type="button">🔄 Actualizar</button>
+        </div>
+        <div id="claimsList" class="orders-list">Cargando…</div>
+      </div>
+
+      <div class="staffgrid">
+        <!-- GPS -->
+        <div class="panel">
+          <h3>Compartir ubicación GPS</h3>
+          <input id="driverOrderCode" placeholder="Código de pedido">
+          <button id="gpsStart" type="button">Iniciar / compartir GPS</button>
+          <button id="gpsStop" class="light" type="button">Detener GPS</button>
+          <p id="driverGpsMessage">El navegador solicitará permiso de ubicación.</p>
+          <div id="driverMap" class="map smallmap"></div>
+        </div>
+        <!-- Actualizar estado -->
+        <div class="panel">
+          <h3>Actualizar estado</h3>
+          <input id="staffOrderCode" placeholder="Código de pedido">
+          <select id="staffOrderStatus">
+            <option>Pedido recibido</option>
+            <option>En preparación</option>
+            <option>Verificación de pedido</option>
+            <option>Despachado</option>
+            <option>En camino</option>
+            <option>Entregado</option>
+            <option>Incidencia reportada</option>
+          </select>
+          <button id="updateOrderBtn" type="button">Guardar estado</button>
+          <p id="updateMessage" aria-live="polite"></p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3>Capacitación: manipulación y verificación</h3>
+        <div class="training">
+          <article><b>01 · Preparación</b><p>Comparar la orden con el producto, presentación y cantidad solicitada.</p></article>
+          <article><b>02 · Manipulación</b><p>Evitar golpes, arrastre y caídas. Usar jabas y equipos adecuados.</p></article>
+          <article><b>03 · Almacenamiento</b><p>Respetar límites de apilamiento y mantener envases estables.</p></article>
+          <article><b>04 · Despacho</b><p>Realizar una segunda verificación y registrar daños.</p></article>
+        </div>
+      </div>
+      <button id="staffLogoutBtn" class="light" type="button">Cerrar sesión</button>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <b>BACKUS CONECTA</b>
+  <p>Prototipo académico independiente para mejorar pedidos, distribución y control de calidad.</p>
+  <small>No es una plataforma oficial ni está afiliada a Backus.</small>
+</footer>
+
+<!-- Carrito con Login de Cliente integrado -->
+<div id="cartDrawer" class="backdrop hidden" role="dialog" aria-modal="true" aria-label="Carrito de compras">
+  <aside class="drawer">
+    <div class="drawerhead">
+      <h2>Tu carrito</h2>
+      <button id="cartClose" class="light" type="button">✕</button>
+    </div>
+    <div id="cartItems"></div>
+    <h3>Total: <span id="cartTotal">S/ 0.00</span></h3>
+
+    <!-- Autenticación del cliente -->
+    <div id="clienteAuth" class="panel" style="margin-top:15px;padding:15px;background:#f8fafc">
+      <h3 style="margin-top:0">Inicia sesión para pedir</h3>
+      <p id="clienteAuthMessage" class="muted">Necesitas una cuenta para confirmar tu pedido y evitar pedidos falsos.</p>
+      <input id="clienteEmail" type="email" placeholder="Correo electrónico">
+      <input id="clientePassword" type="password" placeholder="Contraseña (mín. 6 caracteres)">
+      <button type="button" id="clienteLoginBtn" style="width:100%;margin-bottom:5px">Iniciar sesión</button>
+      <button type="button" id="clienteRegisterBtn" class="light" style="width:100%">Crear cuenta nueva</button>
+    </div>
+
+    <!-- Datos de entrega (solo visibles si hay sesión) -->
+    <div id="checkoutDatos" class="hidden">
+      <form id="checkoutForm">
+        <h3>Datos de entrega</h3>
+        <input name="customer_name" required placeholder="Nombre o razón social">
+        <input name="customer_phone" required placeholder="Teléfono">
+        <input name="delivery_address" required placeholder="Dirección de entrega">
+        <button type="submit">Confirmar pedido</button>
+        <p id="checkoutMessage" aria-live="polite"></p>
+      </form>
+    </div>
+  </aside>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
